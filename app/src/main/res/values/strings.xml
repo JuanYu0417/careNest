@@ -1,3 +1,100 @@
 <resources>
-    <string name="app_name">careNest</string>
+    <string name="app_name">CareNest</string>
+
+    <!-- Blood Test Records: header -->
+    <string name="blood_test_title">Blood Test Records</string>
+    <string name="blood_test_subtitle">Track and monitor blood health indicators</string>
+
+    <!-- Form -->
+    <string name="form_title_add">Add Blood Test Record</string>
+    <string name="form_title_edit">Edit Blood Test Record</string>
+    <string name="form_test_date">Test Date</string>
+    <string name="form_change_date">Tap to change date</string>
+    <string name="form_change_date_action">change test date</string>
+    <string name="action_save_record">Save Record</string>
+    <string name="action_update_record">Update Record</string>
+    <string name="status_label">Status:</string>
+
+    <!-- Form pages -->
+    <string name="step_of">Step %1$d of %2$d</string>
+    <string name="step_title_date">Test Date</string>
+    <string name="step_hint_date">When was your blood sample taken?</string>
+    <string name="step_title_glucose">Blood Glucose</string>
+    <string name="step_hint_glucose">Enter your blood glucose results. You can leave a field empty.</string>
+    <string name="step_title_other">Other Tests</string>
+    <string name="step_hint_other">Cholesterol, lipids and HbA1c. Fill in only the values you have.</string>
+    <string name="action_add_record">Add New Record</string>
+    <string name="action_next">Next</string>
+    <string name="action_back">Back</string>
+    <string name="action_other_tests">Other Tests</string>
+    <string name="action_other_tests_desc">Cholesterol, lipids and HbA1c</string>
+
+    <!-- Groups -->
+    <string name="group_lipids">Cholesterol and Lipids</string>
+    <string name="group_glucose">Blood Glucose</string>
+    <string name="group_long_term">Long-Term Glucose Control</string>
+
+    <!-- Field labels -->
+    <string name="field_total_cholesterol">Total Cholesterol</string>
+    <string name="field_ldl">LDL Cholesterol</string>
+    <string name="field_hdl">HDL Cholesterol</string>
+    <string name="field_triglycerides">Triglycerides</string>
+    <string name="field_fasting_glucose">Fasting Blood Glucose</string>
+    <string name="field_post_meal_glucose">2-Hour Post-Meal Blood Glucose</string>
+    <string name="field_hba1c">HbA1c</string>
+
+    <!-- Short labels used on record cards -->
+    <string name="short_total_cholesterol">Total Cholesterol</string>
+    <string name="short_ldl">LDL</string>
+    <string name="short_hdl">HDL</string>
+    <string name="short_triglycerides">Triglycerides</string>
+    <string name="short_fasting_glucose">Blood Glucose (fasting)</string>
+    <string name="short_post_meal_glucose">Blood Glucose (2 h after meal)</string>
+    <string name="short_hba1c">HbA1c</string>
+
+    <!-- Reference ranges -->
+    <string name="ref_total_cholesterol">Normal: below 5.0 mmol/L</string>
+    <string name="ref_ldl">Normal: below 3.0 mmol/L</string>
+    <string name="ref_hdl">Normal: 1.2 mmol/L or higher</string>
+    <string name="ref_triglycerides">Normal: below 1.7 mmol/L</string>
+    <string name="ref_fasting_glucose">Normal: 3.9 – 6.0 mmol/L</string>
+    <string name="ref_post_meal_glucose">Normal: 3.9 – 7.7 mmol/L</string>
+    <string name="ref_hba1c">Normal: below 5.7 %</string>
+
+    <!-- Health status -->
+    <string name="status_normal">Normal</string>
+    <string name="status_borderline">Borderline</string>
+    <string name="status_high">High</string>
+    <string name="status_low">Low</string>
+    <string name="overall_status">Overall: %1$s</string>
+
+    <!-- Errors -->
+    <string name="error_invalid_number">Please enter a number, for example 5.2</string>
+    <string name="error_out_of_range">Please check this value. Expected between %1$s and %2$s %3$s</string>
+    <string name="error_no_values">Please enter at least one test value.</string>
+    <string name="error_future_date">The test date cannot be in the future.</string>
+
+    <!-- Records list -->
+    <string name="records_title">Previous Records</string>
+    <string name="records_count">%1$d saved</string>
+    <string name="records_empty_title">No records yet</string>
+    <string name="records_empty_body">Your saved blood test results will appear here.</string>
+    <string name="not_measured">Not measured</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Delete dialog -->
+    <string name="delete_dialog_title">Delete this record?</string>
+    <string name="delete_dialog_body">The blood test record from %1$s will be removed permanently.</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Date picker -->
+    <string name="action_ok">OK</string>
+
+    <!-- Snackbar -->
+    <string name="msg_record_saved">Record saved</string>
+    <string name="msg_record_updated">Record updated</string>
+    <string name="msg_record_deleted">Record deleted</string>
+
+    <string name="disclaimer">Reference ranges are general guidelines for adults. Your doctor may set different personal targets. Always discuss your results with a healthcare professional.</string>
 </resources>
