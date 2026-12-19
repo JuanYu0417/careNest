@@ -1,4 +1,4 @@
-package com.example.carenest.ui
+package com.example.carenest.ui.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.carenest.R
+import com.example.carenest.ui.ScreenColumn
 import com.example.carenest.data.GlucoseEntry
 import com.example.carenest.data.GlucoseStatus
 import com.example.carenest.data.checkGlucose

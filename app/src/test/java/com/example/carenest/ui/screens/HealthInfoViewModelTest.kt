@@ -1,4 +1,4 @@
-package com.example.carenest.ui
+package com.example.carenest.ui.screens
 
 import com.example.carenest.data.FakeHealthApi
 import com.example.carenest.data.HealthRepository

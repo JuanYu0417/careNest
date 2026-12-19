@@ -20,6 +20,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.carenest.R
+import com.example.carenest.ui.screens.AboutScreen
+import com.example.carenest.ui.screens.HealthInfoScreen
+import com.example.carenest.ui.screens.HomeScreen
 
 /** The app's navigation: three screens, Home is the start screen. */
 @Composable

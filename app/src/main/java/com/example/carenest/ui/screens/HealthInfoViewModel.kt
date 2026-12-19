@@ -1,4 +1,4 @@
-package com.example.carenest.ui
+package com.example.carenest.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
