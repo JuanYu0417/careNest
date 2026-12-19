@@ -1,7 +1,6 @@
 package com.example.carenest.ui.bloodtest.trend
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -41,18 +39,22 @@ import com.example.carenest.R
 import com.example.carenest.domain.FieldTrend
 import com.example.carenest.domain.MeasurementFormat
 import com.example.carenest.domain.TrendAnalyzer
-import com.example.carenest.domain.TrendAssessment
 import com.example.carenest.domain.TrendChange
 import com.example.carenest.domain.TrendDirection
 import com.example.carenest.domain.TrendPoint
 import com.example.carenest.domain.model.BloodTestField
 import com.example.carenest.domain.model.BloodTestRecord
-import com.example.carenest.domain.model.HealthStatus
+import com.example.carenest.domain.model.MeasurementUnit
 import com.example.carenest.ui.bloodtest.components.StatusBadge
 import com.example.carenest.ui.bloodtest.components.labelRes
+import com.example.carenest.ui.bloodtest.components.measurementText
 import com.example.carenest.ui.bloodtest.components.referenceRes
 import com.example.carenest.ui.bloodtest.components.shortLabelRes
+import com.example.carenest.ui.bloodtest.components.symbolRes
 import com.example.carenest.ui.bloodtest.components.toDisplayText
+import com.example.carenest.ui.components.EmptyMessageCard
+import com.example.carenest.ui.components.ErrorMessageCard
+import com.example.carenest.ui.components.LoadingIndicator
 import com.example.carenest.ui.theme.CareNestTheme
 import java.time.LocalDate
 import kotlin.math.abs
@@ -67,6 +69,7 @@ fun BloodTestTrendRoute(
     BloodTestTrendScreen(
         uiState = uiState,
         onFieldSelected = viewModel::onFieldSelected,
+        onRetry = viewModel::loadRecords,
         onBack = onBack,
     )
 }
@@ -75,6 +78,7 @@ fun BloodTestTrendRoute(
 fun BloodTestTrendScreen(
     uiState: BloodTestTrendUiState,
     onFieldSelected: (BloodTestField) -> Unit,
+    onRetry: () -> Unit,
     onBack: () -> Unit,
 ) {
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
@@ -92,13 +96,22 @@ fun BloodTestTrendScreen(
 
             val trend = uiState.trend
             when {
-                uiState.isLoading -> item(key = "loading") {
-                    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
+                uiState.isLoading -> item(key = "loading") { LoadingIndicator() }
+
+                uiState.loadFailed -> item(key = "error") {
+                    ErrorMessageCard(
+                        title = stringResource(R.string.error_records_load_title),
+                        message = stringResource(R.string.error_records_load_body),
+                        onRetry = onRetry,
+                    )
                 }
 
-                trend == null -> item(key = "empty") { EmptyTrend() }
+                trend == null -> item(key = "empty") {
+                    EmptyMessageCard(
+                        title = stringResource(R.string.trend_empty_title),
+                        message = stringResource(R.string.trend_empty_body),
+                    )
+                }
 
                 else -> {
                     item(key = "chooser") {
@@ -134,7 +147,7 @@ fun BloodTestTrendScreen(
 private fun Header(onBack: () -> Unit) {
     Column {
         TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text("←  " + stringResource(R.string.action_back), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.action_back_with_icon), style = MaterialTheme.typography.titleMedium)
         }
         Column(modifier = Modifier.padding(horizontal = 4.dp)) {
             Text(
@@ -213,7 +226,7 @@ private fun SummaryCard(trend: FieldTrend) {
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "${MeasurementFormat.format(latest.value)} ${trend.field.unit}",
+                    text = measurementText(latest.value, trend.field.unit),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
@@ -242,22 +255,11 @@ private fun SummaryCard(trend: FieldTrend) {
 }
 
 @Composable
-private fun ChangeRow(change: TrendChange, unit: String, modifier: Modifier = Modifier) {
-    val arrow = when (change.direction) {
-        TrendDirection.UP -> "↑"
-        TrendDirection.DOWN -> "↓"
-        TrendDirection.SAME -> "→"
-    }
-    val sign = when (change.direction) {
-        TrendDirection.UP -> "+"
-        TrendDirection.DOWN -> "−"
-        TrendDirection.SAME -> "±"
-    }
-    // Reuse the status palette so "good" and "bad" look the same as elsewhere in the app.
-    val (assessmentRes, assessmentStatus) = when (change.assessment) {
-        TrendAssessment.IMPROVING -> R.string.trend_improving to HealthStatus.NORMAL
-        TrendAssessment.WORSENING -> R.string.trend_worsening to HealthStatus.HIGH
-        TrendAssessment.STEADY -> R.string.trend_steady to null
+private fun ChangeRow(change: TrendChange, unit: MeasurementUnit, modifier: Modifier = Modifier) {
+    val changeFormatRes = when (change.direction) {
+        TrendDirection.UP -> R.string.trend_change_up
+        TrendDirection.DOWN -> R.string.trend_change_down
+        TrendDirection.SAME -> R.string.trend_change_same
     }
 
     Column(modifier = modifier) {
@@ -266,24 +268,15 @@ private fun ChangeRow(change: TrendChange, unit: String, modifier: Modifier = Mo
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = "$arrow $sign${MeasurementFormat.format(abs(change.difference))} $unit",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-            if (assessmentStatus != null) {
-                StatusBadge(status = assessmentStatus, label = stringResource(assessmentRes))
-            } else {
-                Text(
-                    text = stringResource(assessmentRes),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        Text(
+            text = stringResource(
+                changeFormatRes,
+                MeasurementFormat.format(abs(change.difference)),
+                stringResource(unit.symbolRes),
+            ),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
@@ -331,7 +324,7 @@ private fun HistoryTitle(count: Int) {
 }
 
 @Composable
-private fun HistoryRow(point: TrendPoint, unit: String) {
+private fun HistoryRow(point: TrendPoint, unit: MeasurementUnit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -350,34 +343,12 @@ private fun HistoryRow(point: TrendPoint, unit: String) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = "${MeasurementFormat.format(point.value)} $unit",
+                    text = measurementText(point.value, unit),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             }
             StatusBadge(point.status)
-        }
-    }
-}
-
-@Composable
-private fun EmptyTrend() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-    ) {
-        Column(modifier = Modifier.padding(24.dp)) {
-            Text(
-                text = stringResource(R.string.trend_empty_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            Text(
-                text = stringResource(R.string.trend_empty_body),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.padding(top = 4.dp),
-            )
         }
     }
 }
@@ -400,6 +371,7 @@ private fun BloodTestTrendScreenPreview() {
                 trend = TrendAnalyzer.trendFor(BloodTestField.FASTING_GLUCOSE, records),
             ),
             onFieldSelected = {},
+            onRetry = {},
             onBack = {},
         )
     }

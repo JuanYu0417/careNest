@@ -27,7 +27,7 @@ val BloodTestField.step: FormStep
 
 enum class FieldError { INVALID_NUMBER, OUT_OF_RANGE }
 
-enum class FormError { NO_VALUES, FUTURE_DATE }
+enum class FormError { NO_VALUES, FUTURE_DATE, LOAD_FAILED, SAVE_FAILED }
 
 data class BloodTestFormUiState(
     val testDate: LocalDate,
@@ -35,6 +35,8 @@ data class BloodTestFormUiState(
     val editingId: Long? = null,
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
+    /** True once the record is stored; the screen then closes. */
+    val isSaved: Boolean = false,
     val step: FormStep = FormStep.DATE,
     val inputs: Map<BloodTestField, String> = emptyMap(),
     val fieldErrors: Map<BloodTestField, FieldError> = emptyMap(),
@@ -50,8 +52,4 @@ data class BloodTestFormUiState(
         if (value < field.minValid || value > field.maxValid) return null
         return HealthEvaluator.evaluate(field, value)
     }
-}
-
-sealed interface BloodTestFormEvent {
-    data class Saved(val wasUpdate: Boolean) : BloodTestFormEvent
 }

@@ -4,9 +4,8 @@ import com.example.carenest.domain.model.BloodTestField
 import com.example.carenest.domain.model.BloodTestRecord
 import com.example.carenest.domain.model.HealthStatus
 import java.time.LocalDate
-import kotlin.math.abs
 
-/** One measured value of a field on a given test date. */
+/** One measured value of a test on a given date. */
 data class TrendPoint(
     val recordId: Long,
     val date: LocalDate,
@@ -14,35 +13,23 @@ data class TrendPoint(
     val status: HealthStatus,
 )
 
-/** Which way the value moved between the two latest measurements. */
+/** Which way the value moved since the previous measurement. */
 enum class TrendDirection { UP, DOWN, SAME }
 
-/** Whether that movement is good news, relative to the normal range. */
-enum class TrendAssessment {
-    /** Moved closer to (or into) the normal range. */
-    IMPROVING,
-
-    /** Moved further away from (or out of) the normal range. */
-    WORSENING,
-
-    /** Both values are in the normal range, or the distance did not change. */
-    STEADY,
-}
-
+/** Change between the two latest measurements. */
 data class TrendChange(
     val previous: TrendPoint,
-    val latest: TrendPoint,
     val difference: Double,
     val direction: TrendDirection,
-    val assessment: TrendAssessment,
 )
 
+/** Everything the trend screen shows for one test. */
 data class FieldTrend(
     val field: BloodTestField,
     /** Oldest first. */
     val points: List<TrendPoint>,
     val normalRange: NormalRange,
-    /** Null when fewer than two measurements exist. */
+    /** Null when there are fewer than two measurements. */
     val change: TrendChange?,
 ) {
     val latest: TrendPoint? get() = points.lastOrNull()
@@ -50,49 +37,32 @@ data class FieldTrend(
 
 object TrendAnalyzer {
 
-    /** Differences smaller than this are treated as "no change" (values are entered with ≤ 2 decimals). */
-    private const val EPSILON = 0.005
-
     fun trendFor(field: BloodTestField, records: List<BloodTestRecord>): FieldTrend {
+        // Keep only records where this test was measured, oldest first.
         val points = records
-            .mapNotNull { record ->
-                record.valueOf(field)?.let { value ->
-                    TrendPoint(record.id, record.testDate, value, HealthEvaluator.evaluate(field, value))
-                }
+            .filter { it.valueOf(field) != null }
+            .map { record ->
+                val value = record.valueOf(field)!!
+                TrendPoint(record.id, record.testDate, value, HealthEvaluator.evaluate(field, value))
             }
-            .sortedWith(compareBy<TrendPoint> { it.date }.thenBy { it.recordId })
+            .sortedBy { it.date }
 
-        val range = HealthEvaluator.normalRange(field)
-        val change = if (points.size >= 2) {
-            changeBetween(points[points.size - 2], points.last(), range)
-        } else {
-            null
+        var change: TrendChange? = null
+        if (points.size >= 2) {
+            val previous = points[points.size - 2]
+            val difference = points.last().value - previous.value
+            val direction = when {
+                difference > 0 -> TrendDirection.UP
+                difference < 0 -> TrendDirection.DOWN
+                else -> TrendDirection.SAME
+            }
+            change = TrendChange(previous, difference, direction)
         }
-        return FieldTrend(field, points, range, change)
+
+        return FieldTrend(field, points, HealthEvaluator.normalRange(field), change)
     }
 
-    /** Fields that have at least one measurement, in declaration order. */
+    /** Tests that have at least one measurement. */
     fun measuredFields(records: List<BloodTestRecord>): List<BloodTestField> =
         BloodTestField.entries.filter { field -> records.any { it.valueOf(field) != null } }
-
-    private fun changeBetween(previous: TrendPoint, latest: TrendPoint, range: NormalRange): TrendChange {
-        val difference = latest.value - previous.value
-        val direction = when {
-            abs(difference) < EPSILON -> TrendDirection.SAME
-            difference > 0 -> TrendDirection.UP
-            else -> TrendDirection.DOWN
-        }
-        val wasNormal = previous.value in range
-        val isNormal = latest.value in range
-        val distanceChange = range.distanceFrom(latest.value) - range.distanceFrom(previous.value)
-        val assessment = when {
-            wasNormal && isNormal -> TrendAssessment.STEADY
-            !wasNormal && isNormal -> TrendAssessment.IMPROVING
-            wasNormal && !isNormal -> TrendAssessment.WORSENING
-            distanceChange <= -EPSILON -> TrendAssessment.IMPROVING
-            distanceChange >= EPSILON -> TrendAssessment.WORSENING
-            else -> TrendAssessment.STEADY
-        }
-        return TrendChange(previous, latest, difference, direction, assessment)
-    }
 }

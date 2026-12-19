@@ -1,11 +1,7 @@
 package com.example.carenest.ui.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -14,13 +10,16 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.carenest.ui.bloodtest.form.BloodTestFormRoute
 import com.example.carenest.ui.bloodtest.list.BloodTestListRoute
-import com.example.carenest.ui.bloodtest.list.SavedMessage
 import com.example.carenest.ui.bloodtest.trend.BloodTestTrendRoute
+import com.example.carenest.ui.healthinfo.HealthInfoRoute
+import com.example.carenest.ui.info.InfoScreen
 
 /** Route names for every CareNest screen. Add new destinations here. */
 object CareNestDestinations {
     const val BLOOD_TEST_RECORDS = "blood_test_records"
     const val BLOOD_TEST_TRENDS = "blood_test_trends"
+    const val HEALTH_INFO = "health_info"
+    const val INFO = "info"
 
     const val ARG_RECORD_ID = "recordId"
     const val BLOOD_TEST_FORM = "blood_test_form?$ARG_RECORD_ID={$ARG_RECORD_ID}"
@@ -29,37 +28,26 @@ object CareNestDestinations {
     fun bloodTestForm(recordId: Long? = null) = "blood_test_form?$ARG_RECORD_ID=${recordId ?: -1L}"
 }
 
-/** Key used to pass the "saved" confirmation from the form back to the list. */
-private const val KEY_SAVED_MESSAGE = "blood_test_saved_message"
-
 @Composable
 fun CareNestNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    startDestination: String = CareNestDestinations.BLOOD_TEST_RECORDS,
 ) {
+    // navigateUp() does nothing on the start screen, so a quick double tap on "Back" cannot close the main screen.
+    val goBack: () -> Unit = { navController.navigateUp() }
+
     NavHost(
         navController = navController,
-        startDestination = startDestination,
+        startDestination = CareNestDestinations.BLOOD_TEST_RECORDS,
         modifier = modifier,
     ) {
-        composable(CareNestDestinations.BLOOD_TEST_RECORDS) { entry ->
-            val savedMessageName by entry.savedStateHandle
-                .getStateFlow<String?>(KEY_SAVED_MESSAGE, null)
-                .collectAsStateWithLifecycle()
-
+        composable(CareNestDestinations.BLOOD_TEST_RECORDS) {
             BloodTestListRoute(
-                onAddRecord = {
-                    if (entry.isResumed()) navController.navigate(CareNestDestinations.bloodTestForm())
-                },
-                onEditRecord = { id ->
-                    if (entry.isResumed()) navController.navigate(CareNestDestinations.bloodTestForm(id))
-                },
-                onViewTrends = {
-                    if (entry.isResumed()) navController.navigate(CareNestDestinations.BLOOD_TEST_TRENDS)
-                },
-                savedMessage = savedMessageName?.let { SavedMessage.valueOf(it) },
-                onSavedMessageShown = { entry.savedStateHandle[KEY_SAVED_MESSAGE] = null },
+                onAddRecord = { navController.navigate(CareNestDestinations.bloodTestForm()) },
+                onEditRecord = { id -> navController.navigate(CareNestDestinations.bloodTestForm(id)) },
+                onViewTrends = { navController.navigate(CareNestDestinations.BLOOD_TEST_TRENDS) },
+                onLearnAboutTests = { navController.navigate(CareNestDestinations.HEALTH_INFO) },
+                onOpenInfo = { navController.navigate(CareNestDestinations.INFO) },
             )
         }
 
@@ -71,30 +59,20 @@ fun CareNestNavHost(
                     defaultValue = -1L
                 },
             ),
-        ) { entry ->
-            BloodTestFormRoute(
-                onSaved = { wasUpdate ->
-                    if (entry.isResumed()) {
-                        val message = if (wasUpdate) SavedMessage.UPDATED else SavedMessage.SAVED
-                        navController.previousBackStackEntry?.savedStateHandle?.set(KEY_SAVED_MESSAGE, message.name)
-                        navController.popBackStack()
-                    }
-                },
-                onExit = {
-                    if (entry.isResumed()) navController.popBackStack()
-                },
-            )
+        ) {
+            BloodTestFormRoute(onExit = goBack)
         }
 
-        composable(CareNestDestinations.BLOOD_TEST_TRENDS) { entry ->
-            BloodTestTrendRoute(
-                onBack = {
-                    if (entry.isResumed()) navController.popBackStack()
-                },
-            )
+        composable(CareNestDestinations.BLOOD_TEST_TRENDS) {
+            BloodTestTrendRoute(onBack = goBack)
+        }
+
+        composable(CareNestDestinations.HEALTH_INFO) {
+            HealthInfoRoute(onBack = goBack)
+        }
+
+        composable(CareNestDestinations.INFO) {
+            InfoScreen(onBack = goBack)
         }
     }
 }
-
-/** Guards against double taps triggering navigation twice during transitions. */
-private fun NavBackStackEntry.isResumed() = lifecycle.currentState == Lifecycle.State.RESUMED

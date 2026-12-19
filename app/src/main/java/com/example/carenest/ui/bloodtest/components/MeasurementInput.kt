@@ -47,7 +47,8 @@ fun MeasurementInput(
     imeAction: ImeAction = ImeAction.Next,
 ) {
     val label = stringResource(field.labelRes)
-    val accessibilityLabel = "$label, ${field.unit}"
+    val unit = field.unitText()
+    val accessibilityLabel = stringResource(R.string.measurement_input_description, label, unit)
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -62,7 +63,7 @@ fun MeasurementInput(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = field.unit,
+                    text = unit,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -95,7 +96,7 @@ fun MeasurementInput(
                         R.string.error_out_of_range,
                         MeasurementFormat.format(field.minValid),
                         MeasurementFormat.format(field.maxValid),
-                        field.unit,
+                        unit,
                     )
                 },
                 style = MaterialTheme.typography.bodyMedium,

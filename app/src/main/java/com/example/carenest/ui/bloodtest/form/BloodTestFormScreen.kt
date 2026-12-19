@@ -1,5 +1,6 @@
 package com.example.carenest.ui.bloodtest.form
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -52,17 +54,18 @@ import java.time.LocalDate
 /** Stateful entry point used by navigation. */
 @Composable
 fun BloodTestFormRoute(
-    onSaved: (wasUpdate: Boolean) -> Unit,
     onExit: () -> Unit,
     viewModel: BloodTestFormViewModel = viewModel(factory = BloodTestFormViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
-    LaunchedEffect(viewModel) {
-        viewModel.events.collect { event ->
-            when (event) {
-                is BloodTestFormEvent.Saved -> onSaved(event.wasUpdate)
-            }
+    // After a successful save: confirm with a short message and go back to the list.
+    LaunchedEffect(uiState.isSaved) {
+        if (uiState.isSaved) {
+            val message = if (uiState.isEditing) R.string.msg_record_updated else R.string.msg_record_saved
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            onExit()
         }
     }
 
@@ -240,6 +243,8 @@ private fun FormErrorText(error: FormError) {
             when (error) {
                 FormError.NO_VALUES -> R.string.error_no_values
                 FormError.FUTURE_DATE -> R.string.error_future_date
+                FormError.LOAD_FAILED -> R.string.error_load_record_failed
+                FormError.SAVE_FAILED -> R.string.error_save_failed
             }
         ),
         style = MaterialTheme.typography.bodyLarge,

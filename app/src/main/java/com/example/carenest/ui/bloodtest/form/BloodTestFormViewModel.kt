@@ -13,12 +13,10 @@ import com.example.carenest.domain.MeasurementFormat
 import com.example.carenest.domain.model.BloodTestField
 import com.example.carenest.domain.model.BloodTestRecord
 import com.example.carenest.ui.navigation.CareNestDestinations
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -38,16 +36,21 @@ class BloodTestFormViewModel(
     )
     val uiState: StateFlow<BloodTestFormUiState> = _uiState.asStateFlow()
 
-    private val _events = Channel<BloodTestFormEvent>(Channel.BUFFERED)
-    val events: Flow<BloodTestFormEvent> = _events.receiveAsFlow()
-
     init {
         if (recordId != null) loadRecord(recordId)
     }
 
     private fun loadRecord(id: Long) {
         viewModelScope.launch {
-            val record = repository.getById(id)
+            val record = try {
+                repository.getById(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Could not read the record: let the user enter it as a new one instead.
+                _uiState.update { it.copy(isLoading = false, editingId = null, formError = FormError.LOAD_FAILED) }
+                return@launch
+            }
             _uiState.update { state ->
                 if (record == null) {
                     // Record was deleted meanwhile: fall back to adding a new one.
@@ -115,7 +118,7 @@ class BloodTestFormViewModel(
     /** Saves everything entered on all pages (available on pages 2 and 3). */
     fun onSave() {
         val state = _uiState.value
-        if (state.isSaving || state.isLoading) return
+        if (state.isSaving || state.isSaved || state.isLoading) return
 
         val result = validate(state, BloodTestField.entries)
         when {
@@ -133,10 +136,17 @@ class BloodTestFormViewModel(
                 _uiState.update { it.copy(formError = FormError.NO_VALUES) }
 
             else -> {
-                _uiState.update { it.copy(isSaving = true) }
+                _uiState.update { it.copy(isSaving = true, formError = null) }
                 viewModelScope.launch {
-                    repository.upsert(BloodTestRecord.from(state.editingId ?: 0L, state.testDate, result.values))
-                    _events.send(BloodTestFormEvent.Saved(wasUpdate = state.isEditing))
+                    try {
+                        repository.upsert(BloodTestRecord.from(state.editingId ?: 0L, state.testDate, result.values))
+                        _uiState.update { it.copy(isSaving = false, isSaved = true) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // Keep everything the user typed so they can simply tap Save again.
+                        _uiState.update { it.copy(isSaving = false, formError = FormError.SAVE_FAILED) }
+                    }
                 }
             }
         }

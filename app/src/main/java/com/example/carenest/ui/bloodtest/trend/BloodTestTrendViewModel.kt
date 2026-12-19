@@ -1,9 +1,7 @@
 package com.example.carenest.ui.bloodtest.trend
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -12,52 +10,81 @@ import com.example.carenest.data.BloodTestRepository
 import com.example.carenest.domain.FieldTrend
 import com.example.carenest.domain.TrendAnalyzer
 import com.example.carenest.domain.model.BloodTestField
-import kotlinx.coroutines.flow.SharingStarted
+import com.example.carenest.domain.model.BloodTestRecord
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class BloodTestTrendUiState(
     val isLoading: Boolean = true,
-    /** Fields with at least one measurement; only these can be selected. */
+    /** True when the saved records could not be read. */
+    val loadFailed: Boolean = false,
+    /** Tests with at least one measurement; only these can be selected. */
     val availableFields: List<BloodTestField> = emptyList(),
     val selectedField: BloodTestField? = null,
     val trend: FieldTrend? = null,
 )
 
 class BloodTestTrendViewModel(
-    repository: BloodTestRepository,
-    private val savedStateHandle: SavedStateHandle,
+    private val repository: BloodTestRepository,
 ) : ViewModel() {
 
-    /** The user's choice survives rotation and process death. */
-    private val selectedFieldName = savedStateHandle.getStateFlow<String?>(KEY_SELECTED_FIELD, null)
+    private val _uiState = MutableStateFlow(BloodTestTrendUiState())
+    val uiState: StateFlow<BloodTestTrendUiState> = _uiState.asStateFlow()
 
-    val uiState: StateFlow<BloodTestTrendUiState> =
-        combine(repository.observeRecords(), selectedFieldName) { records, selectedName ->
-            val available = TrendAnalyzer.measuredFields(records)
-            val requested = selectedName?.let { name -> BloodTestField.entries.find { it.name == name } }
-            // Fall back to the first measured field if the choice has no data (e.g. after deleting records).
-            val selected = requested?.takeIf { it in available } ?: available.firstOrNull()
-            BloodTestTrendUiState(
-                isLoading = false,
-                availableFields = available,
-                selectedField = selected,
-                trend = selected?.let { TrendAnalyzer.trendFor(it, records) },
-            )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BloodTestTrendUiState())
+    private var records: List<BloodTestRecord> = emptyList()
+    private var selectedField: BloodTestField? = null
+    private var loadJob: Job? = null
+
+    init {
+        loadRecords()
+    }
+
+    /** Starts listening to the database. Also used by the "Try Again" button. */
+    fun loadRecords() {
+        loadJob?.cancel()
+        _uiState.update { it.copy(isLoading = true, loadFailed = false) }
+        loadJob = viewModelScope.launch {
+            try {
+                repository.observeRecords().collect { newRecords ->
+                    records = newRecords
+                    updateState()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoading = false, loadFailed = true) }
+            }
+        }
+    }
 
     fun onFieldSelected(field: BloodTestField) {
-        savedStateHandle[KEY_SELECTED_FIELD] = field.name
+        selectedField = field
+        updateState()
+    }
+
+    /** Recalculates the trend for the selected test from the current records. */
+    private fun updateState() {
+        val available = TrendAnalyzer.measuredFields(records)
+        // If the chosen test has no data (e.g. after deleting records), show the first one that has.
+        val selected = selectedField?.takeIf { it in available } ?: available.firstOrNull()
+        _uiState.value = BloodTestTrendUiState(
+            isLoading = false,
+            availableFields = available,
+            selectedField = selected,
+            trend = selected?.let { TrendAnalyzer.trendFor(it, records) },
+        )
     }
 
     companion object {
-        private const val KEY_SELECTED_FIELD = "selected_field"
-
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as CareNestApplication
-                BloodTestTrendViewModel(app.container.bloodTestRepository, createSavedStateHandle())
+                BloodTestTrendViewModel(app.container.bloodTestRepository)
             }
         }
     }

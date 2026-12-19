@@ -2,6 +2,7 @@ package com.example.carenest.domain
 
 import com.example.carenest.domain.model.BloodTestField
 import com.example.carenest.domain.model.BloodTestRecord
+import com.example.carenest.domain.model.HealthStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -9,13 +10,12 @@ import java.time.LocalDate
 
 class TrendAnalyzerTest {
 
-    private fun record(id: Long, day: Int, fasting: Double? = null, hdl: Double? = null, total: Double? = null) =
+    private fun record(id: Long, day: Int, fasting: Double? = null, hdl: Double? = null) =
         BloodTestRecord(
             id = id,
             testDate = LocalDate.of(2026, 1, day),
             fastingGlucose = fasting,
             hdlCholesterol = hdl,
-            totalCholesterol = total,
         )
 
     @Test
@@ -32,42 +32,25 @@ class TrendAnalyzerTest {
     }
 
     @Test
-    fun highValueGoingDown_isImproving() {
+    fun valueGoingDown_givesDownChange() {
         val records = listOf(record(1, 1, fasting = 7.5), record(2, 2, fasting = 6.8))
         val change = TrendAnalyzer.trendFor(BloodTestField.FASTING_GLUCOSE, records).change!!
         assertEquals(TrendDirection.DOWN, change.direction)
-        assertEquals(TrendAssessment.IMPROVING, change.assessment)
+        assertEquals(-0.7, change.difference, 0.0001)
     }
 
     @Test
-    fun hdlGoingUp_isImproving() {
+    fun valueGoingUp_givesUpChange() {
         val records = listOf(record(1, 1, hdl = 0.9), record(2, 2, hdl = 1.1))
         val change = TrendAnalyzer.trendFor(BloodTestField.HDL_CHOLESTEROL, records).change!!
         assertEquals(TrendDirection.UP, change.direction)
-        assertEquals(TrendAssessment.IMPROVING, change.assessment)
     }
 
     @Test
-    fun lowGlucoseGoingDown_isWorsening() {
-        val records = listOf(record(1, 1, fasting = 3.8), record(2, 2, fasting = 3.4))
+    fun sameValue_givesSameChange() {
+        val records = listOf(record(1, 1, fasting = 5.4), record(2, 2, fasting = 5.4))
         val change = TrendAnalyzer.trendFor(BloodTestField.FASTING_GLUCOSE, records).change!!
-        assertEquals(TrendAssessment.WORSENING, change.assessment)
-    }
-
-    @Test
-    fun movingWithinNormalRange_isSteady() {
-        val records = listOf(record(1, 1, fasting = 4.5), record(2, 2, fasting = 5.5))
-        val change = TrendAnalyzer.trendFor(BloodTestField.FASTING_GLUCOSE, records).change!!
-        assertEquals(TrendDirection.UP, change.direction)
-        assertEquals(TrendAssessment.STEADY, change.assessment)
-    }
-
-    @Test
-    fun reachingExclusiveUpperBound_isWorsening() {
-        // 5.0 is already BORDERLINE for total cholesterol.
-        val records = listOf(record(1, 1, total = 4.9), record(2, 2, total = 5.0))
-        val change = TrendAnalyzer.trendFor(BloodTestField.TOTAL_CHOLESTEROL, records).change!!
-        assertEquals(TrendAssessment.WORSENING, change.assessment)
+        assertEquals(TrendDirection.SAME, change.direction)
     }
 
     @Test
@@ -83,12 +66,8 @@ class TrendAnalyzerTest {
     fun normalRange_matchesEvaluatorThresholds() {
         BloodTestField.entries.forEach { field ->
             val range = HealthEvaluator.normalRange(field)
-            range.min?.let {
-                assertEquals(field.name, com.example.carenest.domain.model.HealthStatus.NORMAL, HealthEvaluator.evaluate(field, it))
-            }
-            range.max?.let {
-                assertEquals(field.name, com.example.carenest.domain.model.HealthStatus.NORMAL, HealthEvaluator.evaluate(field, it - 0.01))
-            }
+            range.min?.let { assertEquals(field.name, HealthStatus.NORMAL, HealthEvaluator.evaluate(field, it)) }
+            range.max?.let { assertEquals(field.name, HealthStatus.NORMAL, HealthEvaluator.evaluate(field, it - 0.01)) }
         }
     }
 }

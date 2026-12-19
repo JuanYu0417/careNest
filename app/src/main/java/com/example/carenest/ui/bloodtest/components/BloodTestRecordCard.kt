@@ -25,7 +25,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.carenest.R
 import com.example.carenest.domain.HealthEvaluator
-import com.example.carenest.domain.MeasurementFormat
 import com.example.carenest.domain.model.BloodTestField
 import com.example.carenest.domain.model.BloodTestRecord
 import com.example.carenest.ui.theme.CareNestTheme
@@ -38,8 +37,7 @@ fun BloodTestRecordCard(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val statuses = HealthEvaluator.evaluate(record)
-    val overall = statuses.values.maxOrNull()
+    val overall = HealthEvaluator.overallStatus(record)
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -89,7 +87,7 @@ fun BloodTestRecordCard(
                         .heightIn(min = 56.dp),
                     border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
                 ) {
-                    Text("✎  " + stringResource(R.string.action_edit), style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.action_edit), style = MaterialTheme.typography.labelLarge)
                 }
                 OutlinedButton(
                     onClick = onDelete,
@@ -99,7 +97,7 @@ fun BloodTestRecordCard(
                     border = BorderStroke(2.dp, MaterialTheme.colorScheme.error),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) {
-                    Text("✕  " + stringResource(R.string.action_delete), style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.action_delete_with_icon), style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -121,7 +119,7 @@ private fun MetricRow(field: BloodTestField, record: BloodTestRecord) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = if (value != null) "${MeasurementFormat.format(value)} ${field.unit}"
+                text = if (value != null) measurementText(value, field.unit)
                 else stringResource(R.string.not_measured),
                 style = if (value != null) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
                 fontWeight = if (value != null) FontWeight.Bold else FontWeight.Normal,

@@ -86,7 +86,7 @@ fun TestDateSelector(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                Text(text = "📅", style = MaterialTheme.typography.headlineSmall)
+                Text(text = stringResource(R.string.icon_calendar), style = MaterialTheme.typography.headlineSmall)
             }
         }
     }

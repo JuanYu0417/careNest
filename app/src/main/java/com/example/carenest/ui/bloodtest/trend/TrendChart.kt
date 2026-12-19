@@ -29,6 +29,7 @@ import com.example.carenest.domain.model.BloodTestField
 import com.example.carenest.domain.model.BloodTestRecord
 import com.example.carenest.domain.model.HealthStatus
 import com.example.carenest.ui.bloodtest.components.labelRes
+import com.example.carenest.ui.bloodtest.components.measurementText
 import com.example.carenest.ui.theme.CareNestTheme
 import com.example.carenest.ui.theme.StatusBorderlineContent
 import com.example.carenest.ui.theme.StatusHighContent
@@ -74,7 +75,7 @@ fun TrendChart(trend: FieldTrend, modifier: Modifier = Modifier) {
         points.size,
         points.first().date.format(shortDateFormatter),
         points.last().date.format(shortDateFormatter),
-        "${MeasurementFormat.format(points.last().value)} ${trend.field.unit}",
+        measurementText(points.last().value, trend.field.unit),
     )
 
     // Y range covers every value and both band edges, with some breathing room.

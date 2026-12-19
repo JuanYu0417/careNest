@@ -1,12 +1,32 @@
 package com.example.carenest.ui.bloodtest.components
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.example.carenest.R
+import com.example.carenest.domain.MeasurementFormat
 import com.example.carenest.domain.model.BloodTestField
 import com.example.carenest.domain.model.BloodTestGroup
 import com.example.carenest.domain.model.HealthStatus
+import com.example.carenest.domain.model.MeasurementUnit
 
 /** Maps domain enums to user-visible string resources. */
+
+@get:StringRes
+val MeasurementUnit.symbolRes: Int
+    get() = when (this) {
+        MeasurementUnit.MMOL_PER_LITRE -> R.string.unit_mmol_per_litre
+        MeasurementUnit.PERCENT -> R.string.unit_percent
+    }
+
+/** Localised unit symbol of this field, e.g. "mmol/L". */
+@Composable
+fun BloodTestField.unitText(): String = stringResource(unit.symbolRes)
+
+/** A value with its unit, e.g. "5.4 mmol/L". */
+@Composable
+fun measurementText(value: Double, unit: MeasurementUnit): String =
+    stringResource(R.string.measurement_value, MeasurementFormat.format(value), stringResource(unit.symbolRes))
 
 @get:StringRes
 val BloodTestField.labelRes: Int

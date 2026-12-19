@@ -4,11 +4,8 @@ import com.example.carenest.domain.model.BloodTestRecord
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Source of truth for blood test records.
- *
- * The API intentionally mirrors a Room DAO (Flow for observation, suspend
- * functions for writes), so a `RoomBloodTestRepository` can replace
- * [InMemoryBloodTestRepository] without changing the ViewModel.
+ * Source of truth for blood test records. The app uses [RoomBloodTestRepository];
+ * unit tests use a simple in-memory fake.
  */
 interface BloodTestRepository {
     /** All records, newest test date first. */
