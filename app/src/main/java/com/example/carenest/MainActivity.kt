@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.carenest.ui.navigation.CareNestNavHost
+import com.example.carenest.ui.CareNestApp
 import com.example.carenest.ui.theme.CareNestTheme
 
 class MainActivity : ComponentActivity() {
@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CareNestTheme {
-                CareNestNavHost()
+                CareNestApp()
             }
         }
     }

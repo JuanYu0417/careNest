@@ -25,14 +25,3 @@ val CareBackgroundDark = Color(0xFF101418)
 val CareSurfaceDark = Color(0xFF181C21)
 val CareOnSurfaceDark = Color(0xFFE6E9EF)
 val CareOnSurfaceVariantDark = Color(0xFFC3C9D3)
-
-// Health status colors. Container + content pairs are fixed so they keep the
-// same meaning and contrast in both light and dark theme.
-val StatusNormalContainer = Color(0xFFD3F0D9)
-val StatusNormalContent = Color(0xFF0B5A1F)
-val StatusBorderlineContainer = Color(0xFFFFE6A8)
-val StatusBorderlineContent = Color(0xFF5F4100)
-val StatusHighContainer = Color(0xFFFFD9D5)
-val StatusHighContent = Color(0xFF8C1D18)
-val StatusLowContainer = Color(0xFFD6E5FF)
-val StatusLowContent = Color(0xFF0B3C85)

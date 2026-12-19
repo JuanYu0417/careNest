@@ -1,179 +1,27 @@
 <resources>
     <string name="app_name">CareNest</string>
+    <string name="back">← Back</string>
 
-    <!-- Blood Test Records: header -->
-    <string name="blood_test_title">Blood Test Records</string>
-    <string name="blood_test_subtitle">Track and monitor blood health indicators</string>
-
-    <!-- Form -->
-    <string name="form_title_add">Add Blood Test Record</string>
-    <string name="form_title_edit">Edit Blood Test Record</string>
-    <string name="form_test_date">Test Date</string>
-    <string name="form_change_date">Tap to change date</string>
-    <string name="form_change_date_action">change test date</string>
-    <string name="icon_calendar" translatable="false">📅</string>
-    <string name="action_save_record">Save Record</string>
-    <string name="action_update_record">Update Record</string>
-
-    <!-- Form pages -->
-    <string name="step_of">Step %1$d of %2$d</string>
-    <string name="step_title_date">Test Date</string>
-    <string name="step_hint_date">When was your blood sample taken?</string>
-    <string name="step_title_glucose">Blood Glucose</string>
-    <string name="step_hint_glucose">Enter your blood glucose results. You can leave a field empty.</string>
-    <string name="step_title_other">Other Tests</string>
-    <string name="step_hint_other">Cholesterol, lipids and HbA1c. Fill in only the values you have.</string>
-    <string name="action_add_record">+  Add New Record</string>
-    <string name="action_next">Next</string>
-    <string name="action_back">Back</string>
-    <string name="action_back_with_icon">←  Back</string>
-    <string name="action_other_tests">Other Tests</string>
-    <string name="action_other_tests_desc">Cholesterol, lipids and HbA1c</string>
-
-    <!-- Groups -->
-    <string name="group_lipids">Cholesterol and Lipids</string>
-    <string name="group_glucose">Blood Glucose</string>
-    <string name="group_long_term">Long-Term Glucose Control</string>
-
-    <!-- Field labels -->
-    <string name="field_total_cholesterol">Total Cholesterol</string>
-    <string name="field_ldl">LDL Cholesterol</string>
-    <string name="field_hdl">HDL Cholesterol</string>
-    <string name="field_triglycerides">Triglycerides</string>
-    <string name="field_fasting_glucose">Fasting Blood Glucose</string>
-    <string name="field_post_meal_glucose">2-Hour Post-Meal Blood Glucose</string>
-    <string name="field_hba1c">HbA1c</string>
-
-    <!-- Short labels used on record cards -->
-    <string name="short_total_cholesterol">Total Cholesterol</string>
-    <string name="short_ldl">LDL</string>
-    <string name="short_hdl">HDL</string>
-    <string name="short_triglycerides">Triglycerides</string>
-    <string name="short_fasting_glucose">Blood Glucose (fasting)</string>
-    <string name="short_post_meal_glucose">Blood Glucose (2 h after meal)</string>
-    <string name="short_hba1c">HbA1c</string>
-
-    <!-- Units and measured values -->
-    <string name="unit_mmol_per_litre">mmol/L</string>
-    <string name="unit_percent">%</string>
-    <!-- %1$s = number, %2$s = unit, e.g. "5.4 mmol/L" -->
-    <string name="measurement_value">%1$s %2$s</string>
-    <!-- Accessibility label of a value input: %1$s = test name, %2$s = unit -->
-    <string name="measurement_input_description">%1$s, %2$s</string>
-
-    <!-- Reference ranges -->
-    <string name="ref_total_cholesterol">Normal: below 5.0 mmol/L</string>
-    <string name="ref_ldl">Normal: below 3.0 mmol/L</string>
-    <string name="ref_hdl">Normal: 1.2 mmol/L or higher</string>
-    <string name="ref_triglycerides">Normal: below 1.7 mmol/L</string>
-    <string name="ref_fasting_glucose">Normal: 3.9 – 6.0 mmol/L</string>
-    <string name="ref_post_meal_glucose">Normal: 3.9 – 7.7 mmol/L</string>
-    <string name="ref_hba1c">Normal: below 5.7 %</string>
-
-    <!-- Health status -->
-    <string name="status_normal">Normal</string>
-    <string name="status_borderline">Borderline</string>
-    <string name="status_high">High</string>
+    <!-- Home -->
+    <string name="home_subtitle">A simple helper for understanding your blood glucose.</string>
+    <string name="glucose_title">Check your fasting glucose</string>
+    <string name="glucose_label">Fasting glucose (mmol/L)</string>
+    <!-- %1$s = Low, Normal or High -->
+    <string name="glucose_result">Result: %1$s</string>
     <string name="status_low">Low</string>
-    <string name="overall_status">Overall: %1$s</string>
+    <string name="status_normal">Normal</string>
+    <string name="status_high">High</string>
 
-    <!-- Errors -->
-    <string name="error_invalid_number">Please enter a number, for example 5.2</string>
-    <string name="error_out_of_range">Please check this value. Expected between %1$s and %2$s %3$s</string>
-    <string name="error_no_values">Please enter at least one test value.</string>
-    <string name="error_future_date">The test date cannot be in the future.</string>
-    <string name="error_save_failed">The record could not be saved. Please try again.</string>
-    <string name="error_load_record_failed">The record could not be opened. You can enter it again as a new record.</string>
-    <string name="error_records_load_title">Your records could not be loaded</string>
-    <string name="error_records_load_body">Something went wrong while reading your saved records. Please try again.</string>
-    <string name="error_delete_failed">The record could not be deleted. Please try again.</string>
-    <string name="action_try_again">Try Again</string>
+    <!-- Health info -->
+    <string name="health_info_title">Health Information</string>
+    <string name="loading">Loading health information…</string>
+    <string name="no_data">No articles were found.</string>
+    <string name="error_loading">Could not load the information. Check your internet connection and try again.</string>
+    <string name="retry">Retry</string>
+    <string name="source">Source: MedlinePlus, U.S. National Library of Medicine.</string>
 
-    <!-- Records list -->
-    <string name="records_title">Previous Records</string>
-    <string name="records_count">%1$d saved</string>
-    <string name="records_empty_title">No records yet</string>
-    <string name="records_empty_body">Your saved blood test results will appear here.</string>
-    <string name="not_measured">Not measured</string>
-    <string name="action_edit">✎  Edit</string>
-    <string name="action_delete">Delete</string>
-    <string name="action_delete_with_icon">✕  Delete</string>
-
-    <!-- Delete dialog -->
-    <string name="delete_dialog_title">Delete this record?</string>
-    <string name="delete_dialog_body">The blood test record from %1$s will be removed permanently.</string>
-    <string name="action_cancel">Cancel</string>
-
-    <!-- Date picker -->
-    <string name="action_ok">OK</string>
-
-    <!-- Snackbar -->
-    <string name="msg_record_saved">Record saved</string>
-    <string name="msg_record_updated">Record updated</string>
-    <string name="msg_record_deleted">Record deleted</string>
-
-    <!-- Trends -->
-    <string name="action_view_trends">📈  View Trends</string>
-    <string name="trend_title">Trends</string>
-    <string name="trend_subtitle">See how your results change over time</string>
-    <string name="trend_choose_test">Choose a test</string>
-    <string name="trend_empty_title">No data to show yet</string>
-    <string name="trend_empty_body">Add a blood test record to start seeing your trends.</string>
-    <string name="trend_one_point">Add another record with this test to see a trend line.</string>
-    <string name="trend_latest">Latest result</string>
-    <string name="trend_change_since">Change since %1$s</string>
-    <!-- Change values: %1$s = amount, %2$s = unit, e.g. "↑ +0.4 mmol/L" -->
-    <string name="trend_change_up">↑ +%1$s %2$s</string>
-    <string name="trend_change_down">↓ −%1$s %2$s</string>
-    <string name="trend_change_same">→ ±%1$s %2$s</string>
-    <string name="trend_normal_band">Shaded area = normal range</string>
-    <string name="trend_history">All results</string>
-    <plurals name="trend_measurements">
-        <item quantity="one">%1$d result</item>
-        <item quantity="other">%1$d results</item>
-    </plurals>
-    <string name="trend_chart_description">Chart of %1$s with %2$d results, from %3$s to %4$s. Latest value %5$s.</string>
-
-    <!-- Main screen: more actions -->
-    <string name="action_learn_about_tests">📖  Learn About Your Tests</string>
-    <string name="action_about">ⓘ  About</string>
-    <string name="action_about_description">About CareNest</string>
-
-    <!-- Health information (MedlinePlus API) -->
-    <string name="health_info_title">Learn About Your Tests</string>
-    <string name="health_info_subtitle">Trusted, easy-to-read information about each blood test</string>
-    <string name="health_info_choose_test">Choose a test</string>
-    <string name="health_info_loading">Loading health information…</string>
-    <string name="health_info_empty_title">No information found</string>
-    <string name="health_info_empty_body">MedlinePlus has no articles about this test right now. Please choose another test.</string>
-    <string name="health_info_error_title">Information could not be loaded</string>
-    <string name="health_info_error_no_connection">There is no internet connection. Please check your connection and try again.</string>
-    <string name="health_info_error_server">The health information service is not available right now. Please try again later.</string>
-    <string name="health_info_error_unexpected">Something went wrong while loading the information. Please try again.</string>
-    <string name="health_info_show_more">Show more</string>
-    <string name="health_info_show_less">Show less</string>
-    <string name="health_info_read_full">Read the full article</string>
-    <string name="health_info_source">Source: MedlinePlus, U.S. National Library of Medicine.</string>
-    <plurals name="health_info_articles">
-        <item quantity="one">%1$d article</item>
-        <item quantity="other">%1$d articles</item>
-    </plurals>
-
-    <!-- Info (about) screen -->
-    <string name="info_title">About CareNest</string>
-    <string name="info_subtitle">Your personal blood test diary</string>
-    <string name="info_what_title">What is CareNest?</string>
-    <string name="info_what_body">CareNest helps you keep your blood test results in one place. Write down your results after each test, and the app shows whether each value is within the normal range and how your values change over time.</string>
-    <string name="info_features_title">What you can do</string>
-    <string name="info_feature_records">• Save cholesterol, lipid, blood glucose and HbA1c results.</string>
-    <string name="info_feature_status">• See at a glance if a value is normal, borderline, high or low.</string>
-    <string name="info_feature_trends">• Follow your results over time with clear charts.</string>
-    <string name="info_feature_learn">• Read trusted information about each blood test.</string>
-    <string name="info_source_title">Where the information comes from</string>
-    <string name="info_source_body">Health articles are loaded from MedlinePlus Connect, a free service of the U.S. National Library of Medicine. An internet connection is needed to read them.</string>
-    <string name="info_privacy_title">Your privacy</string>
-    <string name="info_privacy_body">Your results are stored only on this phone. They are never sent anywhere. When you open health information, the app only asks MedlinePlus for the name of the test you choose.</string>
-    <string name="info_important_title">Important</string>
-
-    <string name="disclaimer">Reference ranges are general guidelines for adults. Your doctor may set different personal targets. Always discuss your results with a healthcare professional.</string>
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_body">CareNest checks whether a fasting blood glucose value is low, normal or high, and shows health articles about blood glucose from MedlinePlus. An internet connection is needed for the articles.</string>
+    <string name="disclaimer">The limits are general guidelines for adults. Always discuss your results with a healthcare professional.</string>
 </resources>
