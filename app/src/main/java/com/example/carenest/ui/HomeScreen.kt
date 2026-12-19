@@ -20,16 +20,40 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.carenest.R
+import com.example.carenest.data.GlucoseEntry
 import com.example.carenest.data.GlucoseStatus
 import com.example.carenest.data.checkGlucose
 import com.example.carenest.ui.theme.CareNestTheme
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @Composable
-fun HomeScreen(onOpenHealthInfo: () -> Unit, onOpenAbout: () -> Unit) {
+fun HomeScreen(
+    onOpenHealthInfo: () -> Unit,
+    onOpenAbout: () -> Unit,
+    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
+) {
+    val history by viewModel.history.collectAsStateWithLifecycle()
+    HomeContent(history, viewModel::save, onOpenHealthInfo, onOpenAbout)
+}
+
+/** The screen without the ViewModel, so it can be shown in a Preview. */
+@Composable
+private fun HomeContent(
+    history: List<GlucoseEntry>,
+    onSave: (Double) -> Unit,
+    onOpenHealthInfo: () -> Unit,
+    onOpenAbout: () -> Unit,
+) {
     ScreenColumn(title = stringResource(R.string.app_name)) {
         Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyLarge)
-        GlucoseCheckCard()
+        GlucoseCheckCard(onSave)
+        SavedResults(history)
         Button(onClick = onOpenHealthInfo, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.health_info_title))
         }
@@ -39,9 +63,9 @@ fun HomeScreen(onOpenHealthInfo: () -> Unit, onOpenAbout: () -> Unit) {
     }
 }
 
-/** The user types a glucose value and sees "Low", "Normal" or "High". */
+/** The user types a glucose value, sees "Low", "Normal" or "High", and can save it. */
 @Composable
-private fun GlucoseCheckCard() {
+private fun GlucoseCheckCard(onSave: (Double) -> Unit) {
     var input by rememberSaveable { mutableStateOf("") }
     // Accept both "5.4" and "5,4". Null means the text is not a number.
     val value = input.replace(',', '.').toDoubleOrNull()
@@ -58,25 +82,62 @@ private fun GlucoseCheckCard() {
                 modifier = Modifier.fillMaxWidth(),
             )
             if (value != null) {
-                val resultText = when (checkGlucose(value)) {
-                    GlucoseStatus.LOW -> stringResource(R.string.status_low)
-                    GlucoseStatus.NORMAL -> stringResource(R.string.status_normal)
-                    GlucoseStatus.HIGH -> stringResource(R.string.status_high)
-                }
                 Text(
-                    text = stringResource(R.string.glucose_result, resultText),
+                    text = stringResource(R.string.glucose_result, statusText(value)),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp),
                 )
+            }
+            Button(
+                onClick = {
+                    if (value != null) onSave(value)
+                    input = ""
+                },
+                enabled = value != null,
+                modifier = Modifier.padding(top = 8.dp),
+            ) {
+                Text(stringResource(R.string.save))
             }
         }
     }
 }
 
+/** List of saved results, newest first: "5.4 mmol/L – Normal – 19.12.2026 14.32". */
+@Composable
+private fun SavedResults(history: List<GlucoseEntry>) {
+    Text(stringResource(R.string.saved_results_title), style = MaterialTheme.typography.titleLarge)
+    if (history.isEmpty()) {
+        Text(stringResource(R.string.no_saved_results), style = MaterialTheme.typography.bodyLarge)
+    }
+    history.forEach { entry ->
+        Text(
+            text = stringResource(R.string.saved_row, entry.value.toString(), statusText(entry.value), formatSavedAt(entry.savedAt)),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+}
+
+@Composable
+private fun statusText(value: Double): String = when (checkGlucose(value)) {
+    GlucoseStatus.LOW -> stringResource(R.string.status_low)
+    GlucoseStatus.NORMAL -> stringResource(R.string.status_normal)
+    GlucoseStatus.HIGH -> stringResource(R.string.status_high)
+}
+
+/** Shows the save time in the phone's own date format and time zone. */
+private fun formatSavedAt(millis: Long): String =
+    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+        .format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()))
+
 @Preview(showBackground = true)
 @Composable
 private fun HomeScreenPreview() {
     CareNestTheme {
-        HomeScreen(onOpenHealthInfo = {}, onOpenAbout = {})
+        HomeContent(
+            history = listOf(GlucoseEntry(5.4, 1_766_150_000_000), GlucoseEntry(6.8, 1_766_000_000_000)),
+            onSave = {},
+            onOpenHealthInfo = {},
+            onOpenAbout = {},
+        )
     }
 }

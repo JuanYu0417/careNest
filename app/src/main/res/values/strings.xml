@@ -11,6 +11,11 @@
     <string name="status_low">Low</string>
     <string name="status_normal">Normal</string>
     <string name="status_high">High</string>
+    <string name="save">Save</string>
+    <string name="saved_results_title">Saved results</string>
+    <string name="no_saved_results">No saved results yet.</string>
+    <!-- %1$s = value, %2$s = Low/Normal/High, %3$s = date and time -->
+    <string name="saved_row">%1$s mmol/L – %2$s – %3$s</string>
 
     <!-- Health info -->
     <string name="health_info_title">Health Information</string>
@@ -22,6 +27,6 @@
 
     <!-- About -->
     <string name="about_title">About</string>
-    <string name="about_body">CareNest checks whether a fasting blood glucose value is low, normal or high, and shows health articles about blood glucose from MedlinePlus. An internet connection is needed for the articles.</string>
+    <string name="about_body">CareNest checks whether a fasting blood glucose value is low, normal or high, and shows health articles about blood glucose from MedlinePlus. You can save your results; they are stored only on this phone. An internet connection is needed for the articles.</string>
     <string name="disclaimer">The limits are general guidelines for adults. Always discuss your results with a healthcare professional.</string>
 </resources>
