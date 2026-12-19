@@ -13,3 +13,33 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Android Studio
+.idea/
+
+# Gradle and Kotlin
+**/build/
+.kotlin/
+
+# Android build outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Signing keys
+*.jks
+*.keystore
+keystore.properties
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Windows
+Thumbs.db
