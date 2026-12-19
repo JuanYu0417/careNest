@@ -4,12 +4,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +41,7 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val history by viewModel.history.collectAsStateWithLifecycle()
-    HomeContent(history, viewModel::save, onOpenHealthInfo, onOpenAbout)
+    HomeContent(history, viewModel::save, viewModel::clearAll, onOpenHealthInfo, onOpenAbout)
 }
 
 /** The screen without the ViewModel, so it can be shown in a Preview. */
@@ -47,13 +49,14 @@ fun HomeScreen(
 private fun HomeContent(
     history: List<GlucoseEntry>,
     onSave: (Double) -> Unit,
+    onClearAll: () -> Unit,
     onOpenHealthInfo: () -> Unit,
     onOpenAbout: () -> Unit,
 ) {
     ScreenColumn(title = stringResource(R.string.app_name)) {
         Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyLarge)
         GlucoseCheckCard(onSave)
-        SavedResults(history)
+        SavedResults(history, onClearAll)
         Button(onClick = onOpenHealthInfo, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.health_info_title))
         }
@@ -104,7 +107,9 @@ private fun GlucoseCheckCard(onSave: (Double) -> Unit) {
 
 /** List of saved results, newest first: "5.4 mmol/L – Normal – 19.12.2026 14.32". */
 @Composable
-private fun SavedResults(history: List<GlucoseEntry>) {
+private fun SavedResults(history: List<GlucoseEntry>, onClearAll: () -> Unit) {
+    var showConfirm by rememberSaveable { mutableStateOf(false) }
+
     Text(stringResource(R.string.saved_results_title), style = MaterialTheme.typography.titleLarge)
     if (history.isEmpty()) {
         Text(stringResource(R.string.no_saved_results), style = MaterialTheme.typography.bodyLarge)
@@ -113,6 +118,29 @@ private fun SavedResults(history: List<GlucoseEntry>) {
         Text(
             text = stringResource(R.string.saved_row, entry.value.toString(), statusText(entry.value), formatSavedAt(entry.savedAt)),
             style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+    if (history.isNotEmpty()) {
+        OutlinedButton(onClick = { showConfirm = true }) {
+            Text(stringResource(R.string.clear_all))
+        }
+    }
+
+    // Deleting cannot be undone, so ask first.
+    if (showConfirm) {
+        AlertDialog(
+            onDismissRequest = { showConfirm = false },
+            title = { Text(stringResource(R.string.clear_all_title)) },
+            text = { Text(stringResource(R.string.clear_all_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    onClearAll()
+                    showConfirm = false
+                }) { Text(stringResource(R.string.clear_all)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfirm = false }) { Text(stringResource(R.string.cancel)) }
+            },
         )
     }
 }
@@ -136,6 +164,7 @@ private fun HomeScreenPreview() {
         HomeContent(
             history = listOf(GlucoseEntry(5.4, 1_766_150_000_000), GlucoseEntry(6.8, 1_766_000_000_000)),
             onSave = {},
+            onClearAll = {},
             onOpenHealthInfo = {},
             onOpenAbout = {},
         )

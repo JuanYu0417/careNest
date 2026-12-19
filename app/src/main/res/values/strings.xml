@@ -14,6 +14,10 @@
     <string name="save">Save</string>
     <string name="saved_results_title">Saved results</string>
     <string name="no_saved_results">No saved results yet.</string>
+    <string name="clear_all">Clear all</string>
+    <string name="clear_all_title">Delete all saved results?</string>
+    <string name="clear_all_message">This removes every saved glucose result from this phone. It cannot be undone.</string>
+    <string name="cancel">Cancel</string>
     <!-- %1$s = value, %2$s = Low/Normal/High, %3$s = date and time -->
     <string name="saved_row">%1$s mmol/L – %2$s – %3$s</string>
 

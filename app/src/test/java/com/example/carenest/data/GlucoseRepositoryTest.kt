@@ -35,6 +35,16 @@ class GlucoseRepositoryTest {
     }
 
     @Test
+    fun clear_removesAllSavedValues() = runTest {
+        val repository = GlucoseRepository(FakeDataStore())
+        repository.save(5.4, savedAt = 1_000L)
+
+        repository.clear()
+
+        assertEquals(emptyList<GlucoseEntry>(), repository.entries.first())
+    }
+
+    @Test
     fun nothingSaved_isEmptyList() = runTest {
         val repository = GlucoseRepository(FakeDataStore())
 

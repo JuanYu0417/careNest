@@ -26,6 +26,10 @@ class HomeViewModel(private val repository: GlucoseRepository) : ViewModel() {
         viewModelScope.launch { repository.save(value) }
     }
 
+    fun clearAll() {
+        viewModelScope.launch { repository.clear() }
+    }
+
     companion object {
         /** Tells viewModel() how to create this ViewModel: it needs the app's DataStore. */
         val Factory = viewModelFactory {

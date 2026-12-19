@@ -36,6 +36,11 @@ class GlucoseRepository(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+
+    suspend fun clear() {
+        dataStore.edit { prefs -> prefs.remove(historyKey) }
+    }
+
     private fun decode(json: String?): List<GlucoseEntry> =
         if (json == null) emptyList() else Json.decodeFromString(json)
 }
