@@ -1,0 +1,83 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "9173c97786d7daa0294db1106e79aa0f",
+    "entities": [
+      {
+        "tableName": "blood_test_records",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `test_date` INTEGER NOT NULL, `total_cholesterol` REAL, `ldl_cholesterol` REAL, `hdl_cholesterol` REAL, `triglycerides` REAL, `fasting_glucose` REAL, `post_meal_glucose` REAL, `hba1c_percent` REAL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "testDateEpochDay",
+            "columnName": "test_date",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "totalCholesterol",
+            "columnName": "total_cholesterol",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "ldlCholesterol",
+            "columnName": "ldl_cholesterol",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "hdlCholesterol",
+            "columnName": "hdl_cholesterol",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "triglycerides",
+            "columnName": "triglycerides",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "fastingGlucose",
+            "columnName": "fasting_glucose",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "postMealGlucose",
+            "columnName": "post_meal_glucose",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "hba1c",
+            "columnName": "hba1c_percent",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_blood_test_records_test_date",
+            "unique": false,
+            "columnNames": [
+              "test_date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_blood_test_records_test_date` ON `${TABLE_NAME}` (`test_date`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9173c97786d7daa0294db1106e79aa0f')"
+    ]
+  }
+}
